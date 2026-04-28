@@ -1,5 +1,5 @@
 name: flutter_week1_login_app
-description: Week 1 Flutter intern task - login UI and navigation
+description: Week 2 Flutter intern task - state and local storage
 publish_to: "none"
 
 version: 1.0.0+1
@@ -10,6 +10,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  shared_preferences: ^2.2.3
 
 dev_dependencies:
   flutter_test:

@@ -1,44 +1,46 @@
-# Flutter Development Interns Task - Week 1
+# Flutter Development Interns Task - Week 2
 
-This project is a basic Flutter app implementing:
+This project demonstrates basic state management and local persistent storage in Flutter.
 
-- Login UI with `TextFormField` for email and password
-- Form validation
-- Navigation to a second screen (`HomeScreen`) using `Navigator.push()`
+## Learning Objectives Covered
 
-## Features Completed
+- State management using `setState`
+- Local data persistence using `SharedPreferences`
+- Basic CRUD behavior in a to-do list using `ListView`
 
-1. **Basic Flutter Structure**
-   - Flutter app entry in `lib/main.dart`
-   - `MaterialApp` setup with theme
+## Features
 
-2. **Basic UI**
-   - Login screen with:
-     - Email field
-     - Password field
-     - Login button (modern replacement for deprecated `FlatButton`)
-     - "Forgot Password?" text action
-   - Uses `Column`, `Row`, and `Container` for layout
-   - Responsive width handling for larger/smaller screens
+### 1) Counter App (`setState`)
+- Increase counter value
+- Decrease counter value
+- UI updates instantly using `setState`
 
-3. **Navigation**
-   - Navigates from `LoginScreen` to `HomeScreen` with `Navigator.push()`
+### 2) Persistent Counter (`SharedPreferences`)
+- Counter value is saved after every change
+- Value is restored when app restarts
 
-4. **Form Validation**
-   - Email format validation with regex
-   - Password required validation
+### 3) To-Do List App (`ListView` + storage)
+- Add new tasks
+- Display tasks in `ListView.builder`
+- Delete tasks
+- Tasks are saved locally and restored on restart
+
+## Tech Used
+
+- Flutter
+- `shared_preferences` package
 
 ## How to Run
 
-1. Install Flutter SDK and set it in your PATH.
-2. From project root, run:
+1. Open terminal in project root.
+2. Run:
 
 ```bash
 flutter pub get
 flutter run
 ```
 
-## Project Structure
+## File Structure
 
 ```text
 flutter_week1_login_app/
@@ -50,5 +52,6 @@ flutter_week1_login_app/
 
 ## Notes
 
-- `FlatButton` has been deprecated in newer Flutter versions.
-- `TextButton` is used as the recommended replacement.
+- This app uses a tab layout:
+  - `Counter` tab for state and persistence demo
+  - `To-Do List` tab for list + local storage demo

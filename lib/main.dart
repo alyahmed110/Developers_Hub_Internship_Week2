@@ -1,192 +1,225 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   runApp(const MyApp());
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});git --version
+  const MyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Week 1 Flutter Task',
+      title: 'Week 2 Flutter Task',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
         useMaterial3: true,
       ),
-      home: const LoginScreen(),
+      home: const Week2HomePage(),
     );
   }
 }
 
-class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+class Week2HomePage extends StatefulWidget {
+  const Week2HomePage({super.key});
 
   @override
-  State<LoginScreen> createState() => _LoginScreenState();
+  State<Week2HomePage> createState() => _Week2HomePageState();
 }
 
-class _LoginScreenState extends State<LoginScreen> {
-  final _formKey = GlobalKey<FormState>();
-  final _emailController = TextEditingController();
-  final _passwordController = TextEditingController();
+class _Week2HomePageState extends State<Week2HomePage> {
+  static const _counterKey = 'counter_value';
+  static const _tasksKey = 'todo_tasks';
+
+  int _counter = 0;
+  List<String> _tasks = <String>[];
+  final TextEditingController _taskController = TextEditingController();
+  bool _isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadData();
+  }
+
+  Future<void> _loadData() async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    setState(() {
+      _counter = prefs.getInt(_counterKey) ?? 0;
+      _tasks = prefs.getStringList(_tasksKey) ?? <String>[];
+      _isLoading = false;
+    });
+  }
+
+  Future<void> _saveCounter() async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_counterKey, _counter);
+  }
+
+  Future<void> _saveTasks() async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(_tasksKey, _tasks);
+  }
+
+  void _increaseCounter() {
+    setState(() {
+      _counter++;
+    });
+    _saveCounter();
+  }
+
+  void _decreaseCounter() {
+    setState(() {
+      _counter--;
+    });
+    _saveCounter();
+  }
+
+  void _addTask() {
+    final String task = _taskController.text.trim();
+    if (task.isEmpty) return;
+
+    setState(() {
+      _tasks.add(task);
+      _taskController.clear();
+    });
+    _saveTasks();
+  }
+
+  void _deleteTask(int index) {
+    setState(() {
+      _tasks.removeAt(index);
+    });
+    _saveTasks();
+  }
 
   @override
   void dispose() {
-    _emailController.dispose();
-    _passwordController.dispose();
+    _taskController.dispose();
     super.dispose();
-  }
-
-  void _submit() {
-    if (_formKey.currentState!.validate()) {
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => HomeScreen(email: _emailController.text.trim()),
-        ),
-      );
-    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
+    if (_isLoading) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
 
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
-            child: Container(
-              constraints: BoxConstraints(
-                maxWidth: size.width > 500 ? 420 : size.width,
-              ),
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
-                boxShadow: const [
-                  BoxShadow(
-                    color: Color(0x1F000000),
-                    blurRadius: 15,
-                    offset: Offset(0, 8),
-                  ),
-                ],
-              ),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(Icons.lock_outline, size: 28),
-                        SizedBox(width: 8),
-                        Text(
-                          'Login',
-                          style: TextStyle(
-                            fontSize: 28,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 28),
-                    TextFormField(
-                      controller: _emailController,
-                      keyboardType: TextInputType.emailAddress,
-                      decoration: const InputDecoration(
-                        labelText: 'Email',
-                        border: OutlineInputBorder(),
-                      ),
-                      validator: (value) {
-                        final email = value?.trim() ?? '';
-                        if (email.isEmpty) {
-                          return 'Please enter your email';
-                        }
-
-                        final emailRegex = RegExp(
-                          r'^[\w\.-]+@[\w\.-]+\.\w{2,}$',
-                        );
-                        if (!emailRegex.hasMatch(email)) {
-                          return 'Enter a valid email address';
-                        }
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: 16),
-                    TextFormField(
-                      controller: _passwordController,
-                      obscureText: true,
-                      decoration: const InputDecoration(
-                        labelText: 'Password',
-                        border: OutlineInputBorder(),
-                      ),
-                      validator: (value) {
-                        if ((value ?? '').trim().isEmpty) {
-                          return 'Password cannot be empty';
-                        }
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: 20),
-                    // FlatButton is deprecated; TextButton is the modern equivalent.
-                    SizedBox(
-                      height: 48,
-                      child: TextButton(
-                        style: TextButton.styleFrom(
-                          backgroundColor: Theme.of(context).colorScheme.primary,
-                          foregroundColor: Colors.white,
-                        ),
-                        onPressed: _submit,
-                        child: const Text('Login'),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    TextButton(
-                      onPressed: () {},
-                      child: const Text('Forgot Password?'),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+    return DefaultTabController(
+      length: 2,
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('Week 2: State & Storage'),
+          bottom: const TabBar(
+            tabs: [
+              Tab(icon: Icon(Icons.calculate), text: 'Counter'),
+              Tab(icon: Icon(Icons.checklist), text: 'To-Do List'),
+            ],
           ),
+        ),
+        body: TabBarView(
+          children: [
+            _buildCounterTab(),
+            _buildTodoTab(),
+          ],
         ),
       ),
     );
   }
-}
 
-class HomeScreen extends StatelessWidget {
-  final String email;
-
-  const HomeScreen({super.key, required this.email});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Home Screen')),
-      body: Center(
-        child: Container(
-          padding: const EdgeInsets.all(20),
-          child: Column(
+  Widget _buildCounterTab() {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Text(
+            'Counter Value',
+            style: TextStyle(fontSize: 24, fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            '$_counter',
+            style: const TextStyle(fontSize: 48, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 18),
+          Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text(
-                'Welcome!',
-                style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
+              FilledButton.icon(
+                onPressed: _decreaseCounter,
+                icon: const Icon(Icons.remove),
+                label: const Text('Decrease'),
               ),
-              const SizedBox(height: 10),
-              Text('Logged in as: $email'),
+              const SizedBox(width: 12),
+              FilledButton.icon(
+                onPressed: _increaseCounter,
+                icon: const Icon(Icons.add),
+                label: const Text('Increase'),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTodoTab() {
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+          child: Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _taskController,
+                  decoration: const InputDecoration(
+                    labelText: 'New task',
+                    border: OutlineInputBorder(),
+                  ),
+                  onSubmitted: (_) => _addTask(),
+                ),
+              ),
+              const SizedBox(width: 10),
+              FilledButton(
+                onPressed: _addTask,
+                child: const Text('Add'),
+              ),
             ],
           ),
         ),
-      ),
+        Expanded(
+          child: _tasks.isEmpty
+              ? const Center(
+                  child: Text(
+                    'No tasks yet. Add your first task.',
+                    style: TextStyle(fontSize: 16),
+                  ),
+                )
+              : ListView.builder(
+                  itemCount: _tasks.length,
+                  itemBuilder: (context, index) {
+                    return Card(
+                      margin: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 6,
+                      ),
+                      child: ListTile(
+                        title: Text(_tasks[index]),
+                        trailing: IconButton(
+                          icon: const Icon(Icons.delete_outline),
+                          onPressed: () => _deleteTask(index),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+        ),
+      ],
     );
   }
 }
